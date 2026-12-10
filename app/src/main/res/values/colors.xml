@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="appColor">#6ACDFF</color>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="colorBackground">#FF000000</color>
+    <color name="textColor">#FF33FF00</color>
+    <color name="colorAccent">#FFE4ECD9</color>
+    <color name="HALF_CLEAR_BLACK">#80000000</color>
+    <color name="EIGHTY_CLEAR_GREEN">#CC00FF00</color>
+    <color name="EIGHTY_CLEAR_RED">#CCFF0000</color>
+    <color name="EIGHTY_CLEAR_AMBER">#CCFFA000</color>
+    <color name="HALF_CLEAR_GREEN">#8000FF00</color>
+    <color name="HALF_CLEAR_RED">#80FF0000</color>
+    <color name="HALF_CLEAR_ALICEBLUE">#80F0F8FF</color>
+    <color name="RED">#FFFF0000</color>
+    <color name="GREEN">#FF00A000</color>
+    <color name="BLUE">#FF0000FF</color>
+    <color name="GRAY">#FF808080</color>
+    <color name="DARK_GRAY">#FF404040</color>
+    <color name="WHITE">#FFFFFFFF</color>
+    <color name="ORANGE">#FFA500</color>
+</resources>

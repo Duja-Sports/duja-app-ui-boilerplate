@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">Duja UI Boilerplate</string>
+    <string name="boilerplate_welcome">Duja UI Boilerplate</string>
+    <string name="boilerplate_subtitle">Programmatic UI kit — theme, sheets, entry scaffold, streaming preview. Pick a destination to verify the port.</string>
+    <string name="open_gallery">Open UI Gallery</string>
+    <string name="open_streaming_preview">Open Streaming Preview</string>
+</resources>

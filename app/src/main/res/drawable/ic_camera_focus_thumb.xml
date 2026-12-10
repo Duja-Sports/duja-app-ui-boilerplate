@@ -1,0 +1,26 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="32dp"
+    android:height="32dp"
+    android:viewportWidth="32"
+    android:viewportHeight="32">
+    <path
+        android:fillColor="#E60E1320"
+        android:strokeColor="#FFFFA000"
+        android:strokeWidth="2.4"
+        android:pathData="M16,2 A14,14 0 1,1 15.99,2 Z" />
+    <!-- Counter-rotate -90 deg because vertical Material Slider rotates canvas +90 deg -->
+    <group
+        android:pivotX="16"
+        android:pivotY="16"
+        android:rotation="-90">
+        <path
+            android:fillColor="#00000000"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeWidth="2.0"
+            android:strokeLineCap="round"
+            android:pathData="M10,13 L10,10 L13,10 M19,10 L22,10 L22,13 M22,19 L22,22 L19,22 M13,22 L10,22 L10,19" />
+        <path
+            android:fillColor="#FFFFA000"
+            android:pathData="M16,13.2 A2.8,2.8 0 1,1 15.99,13.2 Z" />
+    </group>
+</vector>
