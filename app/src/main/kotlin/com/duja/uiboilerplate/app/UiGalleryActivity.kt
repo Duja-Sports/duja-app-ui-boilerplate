@@ -2,6 +2,7 @@ package com.duja.uiboilerplate.app
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -113,11 +115,18 @@ class UiGalleryActivity : ComponentActivity() {
 
 @Composable
 private fun GalleryNav(route: String, onRoute: (String) -> Unit) {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
     val land = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+    fun toggleOrientation() {
+        (ctx as? android.app.Activity)?.requestedOrientation = if (land)
+            android.content.pm.ActivityInfo.SCREEN_ORIENTATION_USER_PORTRAIT
+        else android.content.pm.ActivityInfo.SCREEN_ORIENTATION_USER_LANDSCAPE
+    }
     if (route == UiGalleryActivity.ROUTE_INDEX) {
         GalleryIndex(onRoute)
         return
     }
+    BackHandler { onRoute(UiGalleryActivity.ROUTE_INDEX) }
     // Dialog routes: streaming backdrop + dialog
     if (route.startsWith("dialog_")) {
         var open by remember(route) { mutableStateOf(true) }
@@ -163,22 +172,52 @@ private fun GalleryNav(route: String, onRoute: (String) -> Unit) {
         }
         return
     }
-    when (route) {
-        "onboarding_missing" -> OnboardingScreen.Content(OnboardingScreen.Variant.MISSING, land)
-        "onboarding_denied" -> OnboardingScreen.Content(OnboardingScreen.Variant.DENIED, land)
-        "onboarding_splash" -> OnboardingScreen.Content(OnboardingScreen.Variant.SPLASH, land)
-        "systemcheck_loading" -> SystemCheckScreen.Content(SystemCheckScreen.State.LOADING, land)
-        "systemcheck_nointernet" -> SystemCheckScreen.Content(SystemCheckScreen.State.NO_INTERNET, land)
-        "systemcheck_bluetooth" -> SystemCheckScreen.Content(SystemCheckScreen.State.BLUETOOTH_OFF, land)
-        "systemcheck_location" -> SystemCheckScreen.Content(SystemCheckScreen.State.LOCATION_OFF, land)
-        "login" -> LoginScreen.Content(land)
-        "streaming" -> StreamingScreen(StreamUiState.demo(), land)
-        else -> GalleryIndex(onRoute)
+    Box(Modifier.fillMaxSize()) {
+        when (route) {
+            "onboarding_missing" -> OnboardingScreen.Content(OnboardingScreen.Variant.MISSING, land)
+            "onboarding_denied" -> OnboardingScreen.Content(OnboardingScreen.Variant.DENIED, land)
+            "onboarding_splash" -> OnboardingScreen.Content(OnboardingScreen.Variant.SPLASH, land)
+            "systemcheck_loading" -> SystemCheckScreen.Content(SystemCheckScreen.State.LOADING, land)
+            "systemcheck_nointernet" -> SystemCheckScreen.Content(SystemCheckScreen.State.NO_INTERNET, land)
+            "systemcheck_bluetooth" -> SystemCheckScreen.Content(SystemCheckScreen.State.BLUETOOTH_OFF, land)
+            "systemcheck_location" -> SystemCheckScreen.Content(SystemCheckScreen.State.LOCATION_OFF, land)
+            "login" -> LoginScreen.Content(land)
+            "streaming" -> StreamingScreen(StreamUiState.demo(), land)
+            else -> GalleryIndex(onRoute)
+        }
+        // Bottom chrome on every detail screen: Index + Rotate (old wrapNav).
+        Row(
+            Modifier.align(Alignment.BottomCenter).fillMaxWidth()
+                .background(Color(0x80101025)).padding(6.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            DetailBarBtn("Index", Modifier.weight(1f)) { onRoute(UiGalleryActivity.ROUTE_INDEX) }
+            Spacer(Modifier.width(4.dp))
+            DetailBarBtn("⟳ Rotate", Modifier.weight(1f), onClick = { toggleOrientation() })
+        }
+    }
+}
+
+@Composable
+private fun DetailBarBtn(text: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    Box(
+        modifier = modifier.clip(RoundedCornerShape(8.dp)).background(Color(0x40FFFFFF))
+            .clickable(onClick = onClick).padding(vertical = 8.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(text, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
     }
 }
 
 @Composable
 private fun GalleryIndex(onRoute: (String) -> Unit) {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val land = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+    fun toggleOrientation() {
+        (ctx as? android.app.Activity)?.requestedOrientation = if (land)
+            android.content.pm.ActivityInfo.SCREEN_ORIENTATION_USER_PORTRAIT
+        else android.content.pm.ActivityInfo.SCREEN_ORIENTATION_USER_LANDSCAPE
+    }
     Column(
         Modifier.fillMaxSize().background(Color.Black)
             .padding(top = 48.dp, start = 20.dp, end = 20.dp, bottom = 20.dp)
@@ -186,6 +225,18 @@ private fun GalleryIndex(onRoute: (String) -> Unit) {
     ) {
         Text("Duja UI Gallery — Compose", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(16.dp))
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = 10.dp)
+                .clip(RoundedCornerShape(10.dp))
+                .background(Color(0xFF4F6BFF))
+                .clickable { toggleOrientation() }
+                .padding(14.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Text("⟳  Rotate screen (portrait / landscape)", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+        }
         UiGalleryActivity.ENTRIES.forEach { e ->
             Box(
                 modifier = Modifier
