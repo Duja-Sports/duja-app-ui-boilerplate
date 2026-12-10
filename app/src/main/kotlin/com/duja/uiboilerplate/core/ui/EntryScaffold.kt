@@ -1,212 +1,133 @@
 package com.duja.uiboilerplate.core.ui
 
-import android.content.Context
-import android.view.Gravity
-import android.view.View
-import android.widget.FrameLayout
-import android.widget.ImageView
-import android.widget.LinearLayout
-import android.widget.ScrollView
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.duja.uiboilerplate.R
 
 /**
- * Strategy — shared entry-screen scaffold (identical in OnBoardingActivity
- * and SystemCheckActivity): brand block + scrollable content card on top,
- * pinned bottom bar. Portrait = stacked; landscape = brand left (0.42) /
- * content right (0.58) split. Content width capped at 420dp.
+ * Compose entry-screen scaffold: brand block + scrollable content card on top,
+ * pinned bottom bar. Portrait = stacked; landscape = brand left / content right.
  */
-object EntryScaffold {
-
-    fun build(
-        c: Context,
-        isLandscape: Boolean,
-        compact: Boolean,
-        title: String,
-        description: String,
-        topContent: View?,
-        bottomContent: View?,
-        pinBottom: Boolean = true,
-        brandEmphasis: Boolean = false
-    ): View {
-        val padH = if (isLandscape) 20 else if (compact) 18 else 24
-        val padV = if (isLandscape) 12 else if (compact) 12 else 20
-        val contentW = contentWidth(c, padH)
-        val brand = brandPanel(c, isLandscape, compact, title, description, brandEmphasis)
-
-        return if (isLandscape) {
-            LinearLayout(c).apply {
-                orientation = LinearLayout.HORIZONTAL
-                background = UiTheme.entryGradientBg()
-                setPadding(UiTheme.dp(c, padH), UiTheme.dp(c, padV), UiTheme.dp(c, padH), UiTheme.dp(c, padV))
-                // left brand scroll (weight 0.42)
-                val leftScroll = ScrollView(c).apply {
-                    isFillViewport = true
-                    addView(LinearLayout(c).apply {
-                        orientation = LinearLayout.VERTICAL
-                        gravity = Gravity.CENTER_VERTICAL
-                        addView(brand.apply {
-                            layoutParams = LinearLayout.LayoutParams(
-                                LinearLayout.LayoutParams.MATCH_PARENT,
-                                LinearLayout.LayoutParams.WRAP_CONTENT
-                            ).apply { gravity = Gravity.CENTER_HORIZONTAL }
-                        })
-                    })
-                }
-                addView(leftScroll, LinearLayout.LayoutParams(0, -1, 0.42f))
-                // right content+bottom scroll (weight 0.58), vertically centred
-                val rightW = rightPaneWidth(c, padH)
-                val rightCol = LinearLayout(c).apply {
-                    orientation = LinearLayout.VERTICAL
-                    gravity = Gravity.CENTER_HORIZONTAL
-                    topContent?.let {
-                        it.layoutParams = LinearLayout.LayoutParams(rightW, -2)
-                        addView(it)
-                    }
-                    bottomContent?.let {
-                        it.layoutParams = LinearLayout.LayoutParams(rightW, -2).apply {
-                            topMargin = UiTheme.dp(c, 8)
-                        }
-                        addView(it)
-                    }
-                }
-                val rightScroll = ScrollView(c).apply {
-                    isFillViewport = true
-                    addView(LinearLayout(c).apply {
-                        orientation = LinearLayout.VERTICAL
-                        gravity = Gravity.CENTER_VERTICAL
-                        addView(rightCol.apply {
-                            layoutParams = LinearLayout.LayoutParams(-1, -2).apply {
-                                gravity = Gravity.CENTER_HORIZONTAL
-                            }
-                            setPadding(0, 0, 0, 0)
-                        })
-                    })
-                }
-                addView(rightScroll, LinearLayout.LayoutParams(0, -1, 0.58f))
+@Composable
+fun EntryScaffold(
+    title: String,
+    description: String,
+    topContent: @Composable () -> Unit = {},
+    bottomContent: @Composable () -> Unit = {},
+    pinBottom: Boolean = true,
+    brandEmphasis: Boolean = false,
+    isLandscape: Boolean = false,
+    compact: Boolean = false,
+) {
+    val bg = Brush.verticalGradient(
+        listOf(Color.Black, Color(0xFF060914), Color(0xFF0C1124))
+    )
+    if (isLandscape) {
+        Row(
+            modifier = Modifier.fillMaxSize().background(bg).padding(20.dp),
+        ) {
+            Column(
+                modifier = Modifier.weight(0.42f).fillMaxHeight().verticalScroll(rememberScrollState()),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                BrandPanel(title, description, brandEmphasis, isLandscape, compact)
             }
-        } else {
-            LinearLayout(c).apply {
-                orientation = LinearLayout.VERTICAL
-                background = UiTheme.entryGradientBg()
-                setPadding(UiTheme.dp(c, padH), UiTheme.dp(c, padV), UiTheme.dp(c, padH), UiTheme.dp(c, padV))
-                val topScroll = ScrollView(c).apply {
-                    isFillViewport = true
-                    isVerticalScrollBarEnabled = false
-                    val col = LinearLayout(c).apply {
-                        orientation = LinearLayout.VERTICAL
-                        // Vertically centred in the fill-viewport scroll area
-                        // (matches old captures: brand+card centred, button pinned).
-                        gravity = Gravity.CENTER_VERTICAL
-                        addView(brand.apply {
-                            layoutParams = LinearLayout.LayoutParams(contentW, -2).apply {
-                                gravity = Gravity.CENTER_HORIZONTAL
-                            }
-                        })
-                        topContent?.let {
-                            it.layoutParams = LinearLayout.LayoutParams(contentW, -2).apply {
-                                gravity = Gravity.CENTER_HORIZONTAL
-                            }
-                            addView(it)
-                        }
-                        if (!pinBottom) bottomContent?.let {
-                            it.layoutParams = LinearLayout.LayoutParams(contentW, -2).apply {
-                                gravity = Gravity.CENTER_HORIZONTAL
-                                topMargin = UiTheme.dp(c, 8)
-                            }
-                            addView(it)
-                        }
-                    }
-                    addView(col)
+            Column(
+                modifier = Modifier.weight(0.58f).fillMaxHeight().verticalScroll(rememberScrollState()),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                Box(Modifier.widthIn(max = 420.dp)) { topContent() }
+                Spacer(Modifier.height(8.dp))
+                Box(Modifier.widthIn(max = 420.dp)) { bottomContent() }
+            }
+        }
+    } else {
+        Column(modifier = Modifier.fillMaxSize().background(bg).padding(24.dp)) {
+            Column(
+                modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                BrandPanel(title, description, brandEmphasis, isLandscape, compact)
+                Box(Modifier.widthIn(max = 420.dp)) { topContent() }
+                if (!pinBottom) {
+                    Spacer(Modifier.height(8.dp))
+                    Box(Modifier.widthIn(max = 420.dp)) { bottomContent() }
                 }
-                addView(topScroll, LinearLayout.LayoutParams(-1, 0, 1f))
-                if (pinBottom) bottomContent?.let {
-                    it.layoutParams = LinearLayout.LayoutParams(contentW, -2).apply {
-                        gravity = Gravity.CENTER_HORIZONTAL
-                        topMargin = UiTheme.dp(c, 8)
-                    }
-                    addView(it)
-                }
+            }
+            if (pinBottom) {
+                Box(
+                    Modifier.fillMaxWidth().widthIn(max = 420.dp).align(Alignment.CenterHorizontally)
+                ) { bottomContent() }
             }
         }
     }
+}
 
-    private fun brandPanel(
-        c: Context, isLandscape: Boolean, compact: Boolean, title: String, description: String,
-        emphasis: Boolean = false
-    ): LinearLayout {
-        // Emphasis (splash/welcome): bigger logo/type so the brand fills the
-        // screen instead of floating small in empty space (user request).
-        val logoH = when {
-            emphasis && isLandscape -> 128
-            emphasis && compact -> 120
-            emphasis -> 168
-            isLandscape -> 84
-            compact -> 88
-            else -> 112
-        }
-        val titleSp = when {
-            emphasis && isLandscape -> 26f
-            emphasis && compact -> 26f
-            emphasis -> 30f
-            isLandscape -> 20f
-            compact -> 21f
-            else -> 24f
-        }
-        val descSp = when {
-            emphasis && isLandscape -> 14f
-            emphasis -> 15f
-            isLandscape -> 12.5f
-            compact -> 13f
-            else -> 13.5f
-        }
-        return LinearLayout(c).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER_HORIZONTAL
-            addView(ImageView(c).apply {
-                setImageResource(R.drawable.logo_duja_transparent)
-                scaleType = ImageView.ScaleType.FIT_CENTER
-                layoutParams = LinearLayout.LayoutParams(
-                    UiTheme.dp(c, logoH * 880 / 680), UiTheme.dp(c, logoH)
-                ).apply {
-                    gravity = Gravity.CENTER_HORIZONTAL
-                    bottomMargin = UiTheme.dp(c, when {
-                        emphasis && isLandscape -> 16
-                        emphasis -> 20
-                        isLandscape -> 10
-                        compact -> 8
-                        else -> 14
-                    })
-                }
-            })
-            addView(UiTheme.brandTitle(c, title, titleSp).apply {
-                setPadding(0, 0, 0, UiTheme.dp(c, if (isLandscape) 4 else 6))
-                layoutParams = LinearLayout.LayoutParams(-1, -2).apply {
-                    gravity = Gravity.CENTER_HORIZONTAL
-                }
-            })
-            addView(UiTheme.brandDescription(c, description, descSp).apply {
-                layoutParams = LinearLayout.LayoutParams(-2, -2).apply {
-                    gravity = Gravity.CENTER_HORIZONTAL
-                    bottomMargin = UiTheme.dp(c, when {
-                        emphasis && isLandscape -> 0
-                        emphasis -> 24
-                        isLandscape -> 0
-                        compact -> 14
-                        else -> 20
-                    })
-                }
-            })
-        }
+@Composable
+private fun BrandPanel(
+    title: String, description: String, emphasis: Boolean, land: Boolean, compact: Boolean
+) {
+    val logoH = when {
+        emphasis && land -> 128.dp; emphasis && compact -> 120.dp; emphasis -> 168.dp
+        land -> 84.dp; compact -> 88.dp; else -> 112.dp
     }
+    val titleSp = when {
+        emphasis && land -> 26.sp; emphasis && compact -> 26.sp; emphasis -> 30.sp
+        land -> 20.sp; compact -> 21.sp; else -> 24.sp
+    }
+    val descSp = when {
+        emphasis && land -> 14.sp; emphasis -> 15.sp; land -> 12.5.sp; compact -> 13.sp; else -> 13.5.sp
+    }
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Image(
+            painter = painterResource(R.drawable.logo_duja_transparent),
+            contentDescription = "Duja logo",
+            modifier = Modifier.width(logoH * 880f / 680f).height(logoH),
+            contentScale = ContentScale.Fit
+        )
+        Spacer(Modifier.height(if (land) 10.dp else 14.dp))
+        UiTheme.BrandTitle(title, titleSp)
+        Spacer(Modifier.height(6.dp))
+        UiTheme.BrandDescription(description, descSp)
+        Spacer(Modifier.height(if (emphasis) 24.dp else 20.dp))
+    }
+}
 
-    private fun contentWidth(c: Context, padHDp: Int): Int {
-        val screenW = c.resources.displayMetrics.widthPixels
-        return minOf(UiTheme.dp(c, 420), screenW - 2 * UiTheme.dp(c, padHDp))
-    }
-
-    private fun rightPaneWidth(c: Context, padHDp: Int): Int {
-        val screenW = c.resources.displayMetrics.widthPixels
-        val pane = (screenW - 2 * UiTheme.dp(c, padHDp)) * 58 / 100
-        return minOf(UiTheme.dp(c, 420), pane)
-    }
+/** Card container matching old cardBg. */
+@Composable
+fun EntryCard(content: @Composable () -> Unit) {
+    Box(
+        modifier = Modifier
+            .clip(RoundedCornerShape(14.dp))
+            .background(UiTheme.CCardBg)
+            .padding(16.dp)
+    ) { content() }
 }

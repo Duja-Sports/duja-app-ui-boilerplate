@@ -1,125 +1,84 @@
 package com.duja.uiboilerplate.feature.auth
 
-import android.content.Context
-import android.content.res.ColorStateList
-import android.graphics.Color
-import android.view.Gravity
-import android.view.View
-import android.widget.ImageView
-import android.widget.LinearLayout
-import android.widget.ScrollView
-import android.widget.TextView
-import com.google.android.material.button.MaterialButton
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.duja.uiboilerplate.R
-import com.duja.uiboilerplate.core.ui.UiTheme
 
-/**
- * LoginActivity rebuilt in Kotlin, layout only (solid black, no gradient).
- * Portrait: logo stacked over Google/Apple/Guest in a fill-viewport ScrollView.
- * Landscape: logo left (0.38), buttons right (0.62). Compact = height <= 760dp.
- * No sign-in flows in this phase — buttons are visual only.
- */
+/** Compose login: logo + Google / Apple / Guest. */
 object LoginScreen {
-
-    fun build(c: Context, isLandscape: Boolean): View {
-        val compact = !isLandscape && c.resources.configuration.screenHeightDp <= 760
-        val pad = if (compact) 20 else 32
-        val logoSize = if (isLandscape) 200 else if (compact) 168 else 220
-        val contentWidthDp = if (isLandscape) 300
-            else (c.resources.configuration.screenWidthDp - 72).coerceIn(220, 300)
-
-        val brand = LinearLayout(c).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER
-            addView(ImageView(c).apply {
-                setImageResource(R.mipmap.ic_launcher)
-                scaleType = ImageView.ScaleType.FIT_CENTER
-                layoutParams = LinearLayout.LayoutParams(
-                    UiTheme.dp(c, logoSize), UiTheme.dp(c, logoSize)
-                ).apply {
-                    gravity = Gravity.CENTER_HORIZONTAL
-                    bottomMargin = UiTheme.dp(c, if (isLandscape) 0 else if (compact) 20 else 32)
-                }
-            })
-        }
-
-        val content = LinearLayout(c).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER
-            setPadding(UiTheme.dp(c, 16), UiTheme.dp(c, 8), UiTheme.dp(c, 16), UiTheme.dp(c, 8))
-            addView(styledButton(c, "Sign in with Google", true, contentWidthDp, R.drawable.google_logo, null))
-            addView(appleButton(c, contentWidthDp))
-            addView(styledButton(c, "Continue as Guest", false, contentWidthDp, 0, null))
-            addView(TextView(c).apply {
-                text = "Guest mode requires login every time you open the app.\nGoogle or Apple Sign-In will remember you."
-                textSize = 12f
-                setTextColor(0x88FFFFFF.toInt())
-                gravity = Gravity.CENTER
-                setPadding(0, UiTheme.dp(c, 20), 0, 0)
-            })
-        }
-
-        return if (isLandscape) {
-            LinearLayout(c).apply {
-                orientation = LinearLayout.HORIZONTAL
-                setBackgroundColor(Color.BLACK)
-                setPadding(UiTheme.dp(c, pad), UiTheme.dp(c, pad), UiTheme.dp(c, pad), UiTheme.dp(c, pad))
-                addView(brand, LinearLayout.LayoutParams(0, -1, 0.38f))
-                val scroll = ScrollView(c).apply {
-                    isFillViewport = true
-                    addView(content.apply {
-                        layoutParams = android.view.ViewGroup.LayoutParams(-1, -2)
-                    })
-                }
-                addView(scroll, LinearLayout.LayoutParams(0, -1, 0.62f))
+    @Composable
+    fun Content(isLandscape: Boolean = false) {
+        if (isLandscape) {
+            Row(
+                Modifier.fillMaxSize().background(Color.Black).padding(20.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Image(
+                    painterResource(R.drawable.logo_duja_transparent), "logo",
+                    Modifier.weight(0.38f).size(200.dp)
+                )
+                Column(
+                    Modifier.weight(0.62f).verticalScroll(rememberScrollState()),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) { Buttons() }
             }
         } else {
-            val root = LinearLayout(c).apply {
-                orientation = LinearLayout.VERTICAL
-                setBackgroundColor(Color.BLACK)
-                setPadding(UiTheme.dp(c, pad), UiTheme.dp(c, pad), UiTheme.dp(c, pad), UiTheme.dp(c, pad))
-                gravity = Gravity.CENTER_VERTICAL
-                addView(brand)
-                addView(content)
-            }
-            ScrollView(c).apply {
-                isFillViewport = true
-                setBackgroundColor(Color.BLACK)
-                addView(root, android.view.ViewGroup.LayoutParams(-1, -2))
+            Column(
+                Modifier.fillMaxSize().background(Color.Black).padding(24.dp)
+                    .verticalScroll(rememberScrollState()),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                Image(painterResource(R.drawable.logo_duja_transparent), "logo", Modifier.size(220.dp))
+                Spacer(Modifier.height(32.dp))
+                Buttons()
             }
         }
     }
 
-    private fun styledButton(
-        c: Context, text: String, isPrimary: Boolean, widthDp: Int, iconRes: Int, tintList: ColorStateList?
-    ): MaterialButton = MaterialButton(c).apply {
-        this.text = text
-        isAllCaps = true
-        textSize = 15f
-        if (isPrimary) {
-            backgroundTintList = ColorStateList.valueOf(Color.WHITE)
-            setTextColor(Color.BLACK)
-            if (iconRes != 0) {
-                icon = androidx.core.content.ContextCompat.getDrawable(c, iconRes)
-                iconTint = tintList
-                iconGravity = MaterialButton.ICON_GRAVITY_TEXT_START
-            }
-        } else {
-            backgroundTintList = ColorStateList.valueOf(Color.TRANSPARENT)
-            setTextColor(Color.WHITE)
-            strokeColor = ColorStateList.valueOf(Color.WHITE)
-            strokeWidth = 2 // raw px, exactly as old code
+    @Composable
+    private fun Buttons() {
+        Button(
+            onClick = {}, Modifier.width(300.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Color.Black)
+        ) { Text("Sign in with Google", fontSize = 15.sp) }
+        Spacer(Modifier.height(12.dp))
+        Button(
+            onClick = {}, Modifier.width(300.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Color.Black)
+        ) { Text("Sign in with Apple", fontSize = 15.sp) }
+        Spacer(Modifier.height(12.dp))
+        OutlinedButton(onClick = {}, Modifier.width(300.dp)) {
+            Text("Continue as Guest", color = Color.White, fontSize = 15.sp)
         }
-        setPadding(UiTheme.dp(c, 24), UiTheme.dp(c, 14), UiTheme.dp(c, 24), UiTheme.dp(c, 14))
-        cornerRadius = UiTheme.dp(c, 12)
-        layoutParams = LinearLayout.LayoutParams(UiTheme.dp(c, widthDp), -2).apply {
-            bottomMargin = UiTheme.dp(c, 12)
-            gravity = Gravity.CENTER_HORIZONTAL
-        }
+        Spacer(Modifier.height(20.dp))
+        Text(
+            "Guest mode requires login every time you open the app.\nGoogle or Apple Sign-In will remember you.",
+            color = Color(0x88FFFFFF), fontSize = 12.sp, textAlign = TextAlign.Center
+        )
     }
-
-    private fun appleButton(c: Context, widthDp: Int): MaterialButton = styledButton(
-        c, "Sign in with Apple", true, widthDp, R.drawable.apple_logo,
-        ColorStateList.valueOf(Color.BLACK)
-    )
 }
